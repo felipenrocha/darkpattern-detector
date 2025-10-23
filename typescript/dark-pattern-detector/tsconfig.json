@@ -1,11 +1,12 @@
 {
   "compilerOptions": {
-    "target": "ES2020",
-    "lib": ["DOM", "ES2020"],
+    "target": "ES6",
     "module": "ESNext",
+    "lib": ["dom", "es2016"],
     "outDir": "dist",
-    "rootDir": "src",
-    "strict": true
+    "strict": true,
+    "esModuleInterop": true,
+    "moduleResolution": "node"
   },
   "include": ["src/**/*"]
 }

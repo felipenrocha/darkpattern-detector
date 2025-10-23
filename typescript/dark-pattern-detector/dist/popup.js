@@ -33,7 +33,8 @@ document.addEventListener("DOMContentLoaded", () => {
             });
             // Opcional: envia mensagem para content script executar/pausar detectores
             chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-                if (!tabs[0]?.id)
+                var _a;
+                if (!((_a = tabs[0]) === null || _a === void 0 ? void 0 : _a.id))
                     return;
                 chrome.tabs.sendMessage(tabs[0].id, { type: "TOGGLE_DETECTOR", id, active: isChecked });
             });

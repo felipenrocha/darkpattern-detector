@@ -2,10 +2,11 @@
     "name": "dark-pattern-detector",
     "version": "1.0.0",
     "scripts": {
-      "build": "tsc"
+        "build": "tsc"
     },
     "devDependencies": {
-      "typescript": "^5.6.3"
+        "@types/chrome": "^0.0.182",
+        "esbuild": "^0.25.11",
+        "typescript": "^5.6.3"
     }
-  }
-  
+}
