@@ -1,0 +1,33 @@
+
+  
+  {
+    "manifest_version": 3,
+    "name": "Dark Pattern Detector",
+    "version": "1.0",
+    "action": {
+        "default_popup": "public/popup.html",
+        "default_icon": {
+            "16": "public/images/info-icon.png"
+        },
+        "js": [
+            "dist/popup.js"
+        ]
+    },
+    "permissions": [
+        "storage",  "scripting",  "activeTab"
+    ],
+    "host_permissions": [
+        "<all_urls>"
+    ],
+    "content_scripts": [
+        {
+            "matches": [
+                "<all_urls>"
+            ],
+            "js": [
+                "dist/content.js"
+            ],
+            "run_at": "document_idle"
+        }
+    ]
+}

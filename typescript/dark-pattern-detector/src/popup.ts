@@ -1,0 +1,42 @@
+// src/popup.ts
+document.addEventListener("DOMContentLoaded", () => {
+  const checkboxIds = [
+    "fake-timer-checkbox",
+    "low-stock-checkbox",
+    "high-demand",
+    "cookies-checkbox",
+  ];
+
+  // Inicializa os checkboxes com os valores salvos no storage
+  chrome.storage.local.get(checkboxIds, (items) => {
+    checkboxIds.forEach((id) => {
+      const el = document.getElementById(id) as HTMLInputElement | null;
+      if (!el) return;
+      // Se não existir no storage, mantém o default do HTML
+      if (items[id] !== undefined) el.checked = Boolean(items[id]);
+    });
+  });
+
+  // Adiciona listener para cada checkbox
+  checkboxIds.forEach((id) => {
+    const el = document.getElementById(id) as HTMLInputElement | null;
+    if (!el) return;
+
+    el.addEventListener("change", () => {
+      const isChecked = el.checked;
+
+      // Salva o estado no chrome.storage.local
+      const payload: Record<string, boolean> = {};
+      payload[id] = isChecked;
+      chrome.storage.local.set(payload, () => {
+        console.log(`[popup] ${id} => ${isChecked}`);
+      });
+
+      // Opcional: envia mensagem para content script executar/pausar detectores
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+        if (!tabs[0]?.id) return;
+        chrome.tabs.sendMessage(tabs[0].id, { type: "TOGGLE_DETECTOR", id, active: isChecked });
+      });
+    });
+  });
+});
