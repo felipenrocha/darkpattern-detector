@@ -1,7 +1,7 @@
 "use strict";
 (() => {
   // src/detectors/CookieDetector.ts
-  function detectCookiesObstruction() {
+  function detectCookiesObstruction(checked) {
     console.log("detectCookiesObstruction rodando");
   }
 
@@ -82,13 +82,121 @@
     }
   };
 
+  // src/detectors/HighDemandDetector.ts
+  var HighDemandDetector = class extends DarkPatternDetector {
+    constructor() {
+      super();
+      this.createdDivsHighDemand = [];
+      // Palavras-chave de urgência ligadas à visualização ou compra
+      this.highDemandKeywordsAfter = [
+        "pessoas compraram",
+        "pessoas est\xE3o vendo",
+        "est\xE3o vendo",
+        "visualizando",
+        "visualizam agora",
+        "compraram",
+        "compras",
+        "vendidos",
+        "adicionaram ao carrinho",
+        "interessadas",
+        "avaliando agora",
+        "olhando este produto",
+        "compras",
+        "compras nas \xFAltimas",
+        "compraram nas \xFAltimas",
+        "reservaram",
+        "vendo agora"
+      ];
+      // Palavras antes do número
+      this.highDemandKeywordsBefore = [
+        "visto por",
+        "visualizado por",
+        "comprado por",
+        "adicionado por",
+        "reservado por",
+        "usado por",
+        "mais de"
+      ];
+    }
+    run(checked) {
+      if (checked) {
+        this.detect();
+      } else {
+        this.undetect();
+      }
+    }
+    get hoverMessageContent() {
+      return "<br>Poss\xEDvel Dark Pattern: Mensagens de alta demanda ou urg\xEAncia social.<br>Algumas lojas mostram frases como '30 pessoas est\xE3o vendo agora' ou '20 compras nas \xFAltimas 24h' para pressionar o usu\xE1rio a agir rapidamente, mesmo quando esses n\xFAmeros s\xE3o irrelevantes ou falsos.<br><br>";
+    }
+    get idMessage() {
+      return "hoverMessage-darkPattern-demand";
+    }
+    get classMessage() {
+      return "demand-message-dark-pattern";
+    }
+    // Detecta padrões como "20 pessoas estão vendo", "15 compras nas últimas horas", etc.
+    matches(element) {
+      if (!element.textContent) return false;
+      const text = element.textContent.toLowerCase().trim();
+      const numberAfterRegex = new RegExp(
+        `\\b(\\d{1,4})\\b\\s*(${this.highDemandKeywordsAfter.join("|")})`,
+        "i"
+      );
+      const numberBeforeRegex = new RegExp(
+        `\\b(${this.highDemandKeywordsBefore.join("|")})\\s*\\b(\\d{1,4})\\b`,
+        "i"
+      );
+      const temporalRegex = /\b(\d{1,4})\s*(minutos|minuto|hora|horas|dias|semanas)\b/i;
+      return numberAfterRegex.test(text) || numberBeforeRegex.test(text) || temporalRegex.test(text) && text.includes("compr");
+    }
+    // Método principal
+    detect() {
+      console.log("\u{1F6A8} detectHighDemand rodando");
+      const elements = document.querySelectorAll("*");
+      elements.forEach((el) => {
+        const element = el;
+        if (["BODY", "HTML", "HEAD", "SCRIPT"].includes(element.tagName)) return;
+        if (this.matches(element) && element.children.length === 0) {
+          this.addStyleElement(
+            element,
+            this.hoverMessageContent,
+            this.idMessage,
+            this.classMessage
+          );
+          this.createdDivsHighDemand.push(element);
+        }
+      });
+      console.log("created divs:", this.createdDivsHighDemand);
+      if (this.createdDivsHighDemand.length > 0) {
+        console.log(`\u{1F6A8} Encontrados ${this.createdDivsHighDemand.length} poss\xEDveis elementos de alta demanda.`);
+        this.createdDivsHighDemand.forEach((el) => {
+          el.style.border = "2px solid orange";
+          el.style.padding = "2px";
+        });
+      }
+    }
+    undetect() {
+      if (this.createdDivsHighDemand.length === 0) return;
+      this.createdDivsHighDemand.forEach((el) => {
+        el.style.border = "0px";
+        el.style.padding = "0px";
+        const hoverEl = document.getElementById(this.idMessage);
+        if (hoverEl && hoverEl.parentElement === el) {
+          el.removeChild(hoverEl);
+        }
+      });
+      this.createdDivsHighDemand = [];
+      console.log("\u{1F6A8} Modo undetect: elementos de alta demanda foram limpos");
+    }
+  };
+
   // src/detectors/LowStockDetector.ts
   var LowStockDetector = class extends DarkPatternDetector {
     constructor() {
       super();
       this.createdDivsLowStock = [];
       // Palavras-chave comuns em mensagens de baixa disponibilidade
-      this.lowStockKeywords = ["restantes", "no estoque", "\xE0 venda", "em estoque"];
+      this.lowStockKeywords = ["restantes", "no estoque", "\xE0 venda", "em estoque", "itens restantes", "dispon\xEDveis", "disponibilidade limitada", "estoque limitado", "quase esgotado", "\xFAltimas unidades", "\xFAltimos itens", "poucos itens", "poucas unidades", "s\xF3 restam", "s\xF3 resta", "somente", "apenas"];
       this.preNumberKeywords = [
         "resta",
         "restam",
@@ -221,7 +329,6 @@
   };
 
   // src/content.ts
-  var lowStockDetector = new LowStockDetector();
   var DEFAULT_PREFS = {
     "fake-timer-checkbox": true,
     "low-stock-checkbox": true,
@@ -231,10 +338,12 @@
   function detectFakeCountdown(checked) {
   }
   function detectLowStock(checked) {
-    console.log("Content.js pr\xE9 run");
+    const lowStockDetector = new LowStockDetector();
     lowStockDetector.run(checked);
   }
   function detectHighDemand(checked) {
+    const highDemandDetector = new HighDemandDetector();
+    highDemandDetector.run(checked);
   }
   function runDetectorById(id, active) {
     switch (id) {
@@ -248,7 +357,7 @@
         detectHighDemand(active);
         break;
       case "cookies-checkbox":
-        detectCookiesObstruction();
+        detectCookiesObstruction(active);
         break;
     }
   }
@@ -303,24 +412,64 @@
     }
   })();
   document.addEventListener("DOMContentLoaded", () => {
-    const darkPatternModal = new DarkPatternModal();
-    const infoIconLowStock = document.getElementById("low-stock-info");
-    infoIconLowStock?.addEventListener("click", () => {
-      darkPatternModal.show({
+    const modal = new DarkPatternModal();
+    const modais = [
+      {
+        id: "fake-timer-info",
+        name: "Contagem regressiva falsa (<span style='font-style: italic;'>Fake Countdown Timer</span>)",
+        description: `
+                Cron\xF4metros falsos de promo\xE7\xF5es criam um senso de urg\xEAncia no consumidor, pressionando-o a comprar rapidamente.
+                <br><br>
+                Muitas vezes, esses cron\xF4metros s\xE3o reiniciados automaticamente ou n\xE3o t\xEAm rela\xE7\xE3o com uma promo\xE7\xE3o real.
+                <br><br>
+                Reflita se a promo\xE7\xE3o \xE9 realmente limitada ou se o tempo \xE9 apenas uma t\xE1tica de press\xE3o.
+            `,
+        image: "../examples/fake-countdown.png",
+        sourceLink: "https://www.deceptive.design/types/fake-urgency",
+        sourceTitle: "Deceptive Design - Fake Urgency"
+      },
+      {
+        id: "low-stock-info",
         name: "Mensagens de estoque baixo (<span style='font-style: italic;'>Low Stock Messages</span>)",
         description: `
-                Mensagens falsas de "estoque baixo" s\xE3o um tipo de dark pattern da categoria escassez,
-                usadas para criar um senso de urg\xEAncia e o medo de perder uma oferta,
-                atrav\xE9s da apresenta\xE7\xE3o de uma falsa mensagem sobre a quantidade de itens restantes no estoque.
+                Mensagens falsas de "estoque baixo" criam medo de perder a oferta, levando a compras impulsivas.
                 <br><br>
-                Muitas vezes, o n\xFAmero de produtos restantes no estoque n\xE3o corresponde ao valor real e \xE9 escolhido de forma arbitr\xE1ria.
-                <br><br>
-                Certifique-se de que realmente deseja comprar o item e n\xE3o se deixe pressionar pela quantidade limitada de estoque.
+                Em muitos casos, o n\xFAmero exibido n\xE3o reflete o estoque real, sendo manipulado para apressar o consumidor.
             `,
         image: "../examples/fake-low-stock.png",
         sourceLink: "https://www.deceptive.design/types/fake-scarcity",
-        sourceTitle: "Deceptive Design - Fake scarcity"
-      });
+        sourceTitle: "Deceptive Design - Fake Scarcity"
+      },
+      {
+        id: "high-demand-info",
+        name: "Mensagens falsas de alta demanda (<span style='font-style: italic;'>Fake High Demand Messages</span>)",
+        description: `
+                Mensagens que dizem \u201Cv\xE1rias pessoas est\xE3o visualizando este item agora\u201D ou \u201Calta procura\u201D podem ser artificiais.
+                <br><br>
+                Elas fazem o consumidor acreditar que h\xE1 competi\xE7\xE3o e urg\xEAncia, manipulando seu comportamento de compra.
+            `,
+        image: "../examples/fake-high-demand.png",
+        sourceLink: "https://www.deceptive.design/types/fake-scarcity",
+        sourceTitle: "Deceptive Design - Fake Scarcity"
+      },
+      {
+        id: "cookies-info",
+        name: "Obstru\xE7\xE3o (<span style='font-style: italic;'>Obstruction</span>)",
+        description: `
+                Padr\xE3o em que o site dificulta a\xE7\xF5es desejadas \u2014 como recusar cookies \u2014 tornando-as mais cansativas ou confusas.
+                <br><br>
+                O objetivo \xE9 for\xE7ar o usu\xE1rio a aceitar op\xE7\xF5es que beneficiam a empresa, n\xE3o ele.
+            `,
+        image: "../examples/cookies-info.png",
+        sourceLink: "https://www.deceptive.design/types/obstruction",
+        sourceTitle: "Deceptive Design - Obstruction"
+      }
+    ];
+    modais.forEach((item) => {
+      const el = document.getElementById(item.id);
+      if (el) {
+        el.addEventListener("click", () => modal.show(item));
+      }
     });
   });
 })();

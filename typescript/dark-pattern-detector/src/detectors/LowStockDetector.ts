@@ -12,9 +12,9 @@ export class LowStockDetector extends DarkPatternDetector {
     private createdDivsLowStock: HTMLElement[] = [];
 
     // Palavras-chave comuns em mensagens de baixa disponibilidade
-    private lowStockKeywords = ["restantes", "no estoque", "à venda", "em estoque"];
+    private lowStockKeywords = ["restantes", "no estoque", "à venda", "em estoque" ,"itens restantes", "disponíveis", "disponibilidade limitada", "estoque limitado", "quase esgotado", "últimas unidades", "últimos itens", "poucos itens", "poucas unidades", "só restam", "só resta", "somente", "apenas"];
     private preNumberKeywords = [
-        "resta", "restam", "apenas", "somente", "últimas", "faltam", "resta só", "restam só",
+        "resta", "restam", "apenas", "somente", "últimas", "faltam", "resta só", "restam só" 
     ];
 
     // Hover message
