@@ -1,24 +1,88 @@
 "use strict";
 (() => {
-  // src/cookieDetection.ts
+  // src/detectors/CookieDetector.ts
   function detectCookiesObstruction() {
     console.log("detectCookiesObstruction rodando");
   }
 
-  // src/DarkPatternDetector.ts
+  // src/detectors/DarkPatternDetector.ts
   var DarkPatternDetector = class {
-    // exemplo de variável comum
     constructor() {
       this.shopPageBool = true;
+      this.createdDivs = [];
     }
-    // Métodos auxiliares comuns, ex:
+    /**
+     * Adiciona uma borda e uma mensagem hover sobre o elemento detectado.
+     */
     addStyleElement(el, content, id, className) {
+      if (el.classList.contains(className)) return;
+      el.classList.add(className);
+      el.style.position = "relative";
+      el.style.border = "2px solid red";
+      el.style.borderRadius = "4px";
+      el.style.padding = "2px";
+      const hoverMessage = document.createElement("div");
+      hoverMessage.id = id;
+      hoverMessage.innerHTML = content;
+      hoverMessage.style.position = "absolute";
+      hoverMessage.style.background = "rgba(0, 0, 0, 0.8)";
+      hoverMessage.style.color = "white";
+      hoverMessage.style.padding = "8px";
+      hoverMessage.style.borderRadius = "6px";
+      hoverMessage.style.fontSize = "12px";
+      hoverMessage.style.bottom = "100%";
+      hoverMessage.style.left = "0";
+      hoverMessage.style.zIndex = "9999";
+      hoverMessage.style.display = "none";
+      hoverMessage.style.width = "240px";
+      el.addEventListener("mouseenter", () => {
+        hoverMessage.style.display = "block";
+      });
+      el.addEventListener("mouseleave", () => {
+        hoverMessage.style.display = "none";
+      });
+      el.appendChild(hoverMessage);
     }
+    /**
+     * Remove bordas, estilos e mensagens hover do elemento.
+     */
     removeStyleElement(el, className, id) {
+      el.classList.remove(className);
+      el.style.border = "";
+      el.style.padding = "";
+      el.style.borderRadius = "";
+      const hoverMessage = el.querySelector(`#${id}`);
+      if (hoverMessage) {
+        hoverMessage.remove();
+      }
+    }
+    /**
+     * Função comum para rolar até o primeiro elemento detectado.
+     */
+    scrollToFirstDetected() {
+      if (this.createdDivs.length > 0) {
+        const el = this.createdDivs[0];
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+        el.animate(
+          [{ boxShadow: "0 0 10px 2px red" }, { boxShadow: "none" }],
+          { duration: 1500 }
+        );
+      } else {
+        alert("Nenhum poss\xEDvel Dark Pattern encontrado nesta categoria.");
+      }
+    }
+    /**
+     * Limpa todos os estilos aplicados.
+     */
+    clearAllStyles(className, id) {
+      this.createdDivs.forEach((el) => {
+        this.removeStyleElement(el, className, id);
+      });
+      this.createdDivs = [];
     }
   };
 
-  // src/lowStockDetection.ts
+  // src/detectors/LowStockDetector.ts
   var LowStockDetector = class extends DarkPatternDetector {
     constructor() {
       super();
@@ -37,7 +101,6 @@
       ];
     }
     run(checked) {
-      console.log("RUNNNNNNNNNNNNNNNNNNNNNNNNN");
       if (checked) {
         this.detect();
       } else {
@@ -91,8 +154,8 @@
     undetect() {
       if (this.createdDivsLowStock.length === 0) return;
       this.createdDivsLowStock.forEach((el) => {
-        el.style.border = "10px solid red";
-        el.style.padding = "10px";
+        el.style.border = "0px solid red";
+        el.style.padding = "0px";
         const hoverEl = document.getElementById(this.idMessage);
         if (hoverEl && hoverEl.parentElement === el) {
           el.removeChild(hoverEl);
@@ -100,6 +163,60 @@
       });
       this.createdDivsLowStock = [];
       console.log("\u{1F9E9} Modo undetect: todos os elementos foram limpos");
+    }
+  };
+
+  // src/ui/DarkPatternModal.ts
+  var DarkPatternModal = class {
+    constructor(modalId = "darkpattern-modal") {
+      let modal = document.getElementById(modalId);
+      let titleEl = document.getElementById("darkpattern-title");
+      let textEl = document.getElementById("darkpattern-text");
+      let imageEl = document.getElementById("darkpattern-image");
+      let sourceEl = document.getElementById("darkpattern-source");
+      let closeBtn = document.getElementById("darkpattern-close");
+      if (!modal || !closeBtn) {
+        console.log("modal:", modal);
+        console.log("closeBtn", closeBtn);
+        throw new Error("Required modal elements not found");
+      }
+      this.modal = modal;
+      this.titleEl = titleEl;
+      this.textEl = textEl;
+      this.imageEl = imageEl;
+      this.sourceEl = sourceEl;
+      this.closeBtn = closeBtn;
+      this.closeBtn.onclick = () => this.hide();
+      this.modal.onclick = (event) => {
+        if (event.target === this.modal) this.hide();
+      };
+    }
+    show({
+      name,
+      description,
+      image,
+      sourceLink,
+      sourceTitle
+    }) {
+      if (this.titleEl && this.textEl && this.imageEl && this.sourceEl && this.modal) {
+        this.titleEl.innerHTML = name;
+        this.textEl.innerHTML = description;
+        this.imageEl.src = image;
+        this.imageEl.alt = `Exemplo de ${name}`;
+        this.sourceEl.innerHTML = `
+                Fonte: 
+                <a href="https://translate.google.com/translate?hl=pt&sl=en&u=${sourceLink}" 
+                   target="_blank" rel="noopener noreferrer">
+                   ${sourceTitle}
+                </a>
+            `;
+        this.modal.style.display = "flex";
+      }
+    }
+    hide() {
+      if (this.modal) {
+        this.modal.style.display = "none";
+      }
     }
   };
 
@@ -185,4 +302,25 @@
     } catch (err) {
     }
   })();
+  document.addEventListener("DOMContentLoaded", () => {
+    const darkPatternModal = new DarkPatternModal();
+    const infoIconLowStock = document.getElementById("low-stock-info");
+    infoIconLowStock?.addEventListener("click", () => {
+      darkPatternModal.show({
+        name: "Mensagens de estoque baixo (<span style='font-style: italic;'>Low Stock Messages</span>)",
+        description: `
+                Mensagens falsas de "estoque baixo" s\xE3o um tipo de dark pattern da categoria escassez,
+                usadas para criar um senso de urg\xEAncia e o medo de perder uma oferta,
+                atrav\xE9s da apresenta\xE7\xE3o de uma falsa mensagem sobre a quantidade de itens restantes no estoque.
+                <br><br>
+                Muitas vezes, o n\xFAmero de produtos restantes no estoque n\xE3o corresponde ao valor real e \xE9 escolhido de forma arbitr\xE1ria.
+                <br><br>
+                Certifique-se de que realmente deseja comprar o item e n\xE3o se deixe pressionar pela quantidade limitada de estoque.
+            `,
+        image: "../examples/fake-low-stock.png",
+        sourceLink: "https://www.deceptive.design/types/fake-scarcity",
+        sourceTitle: "Deceptive Design - Fake scarcity"
+      });
+    });
+  });
 })();

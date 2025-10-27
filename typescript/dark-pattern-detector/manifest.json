@@ -1,6 +1,4 @@
-
-  
-  {
+{
     "manifest_version": 3,
     "name": "Dark Pattern Detector",
     "version": "1.0",
@@ -14,7 +12,10 @@
         ]
     },
     "permissions": [
-        "storage",  "scripting",  "activeTab"
+        "scripting",
+        "activeTab",
+        "notifications",
+        "storage"
     ],
     "host_permissions": [
         "<all_urls>"
@@ -25,7 +26,8 @@
                 "<all_urls>"
             ],
             "js": [
-                "dist/content.js"
+                "dist/content.js",
+                "dist/popup.js"
             ],
             "run_at": "document_idle"
         }

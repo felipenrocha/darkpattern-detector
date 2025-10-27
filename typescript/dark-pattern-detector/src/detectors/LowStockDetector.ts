@@ -2,8 +2,7 @@ import { DarkPatternDetector } from "./DarkPatternDetector";
 
 export class LowStockDetector extends DarkPatternDetector {
     public run(checked: boolean): void {
-        console.log('RUNNNNNNNNNNNNNNNNNNNNNNNNN');
-        
+               
         if (checked) {
             this.detect()
         } else {
@@ -88,8 +87,8 @@ export class LowStockDetector extends DarkPatternDetector {
 
         this.createdDivsLowStock.forEach((el) => {
             // Remove a borda e padding
-            el.style.border = "10px solid red";
-            el.style.padding = "10px"; // opcional, só pra não "grudar" no conteúdo
+            el.style.border = "0px solid red";
+            el.style.padding = "0px"; // opcional, só pra não "grudar" no conteúdo
 
             // Remove o hover message, se houver
             const hoverEl = document.getElementById(this.idMessage);

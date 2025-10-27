@@ -1,6 +1,17 @@
-import { detectCookiesObstruction } from "./cookieDetection";
+import { detectCookiesObstruction } from "./detectors/CookieDetector";
 
-import { LowStockDetector } from "./lowStockDetection";
+import { LowStockDetector } from "./detectors/LowStockDetector";
+import { DarkPatternModal } from "./ui/DarkPatternModal";
+
+
+
+
+
+
+
+
+
+
 
 const lowStockDetector = new LowStockDetector();
 
@@ -27,7 +38,7 @@ function detectFakeCountdown(checked: boolean) {
 }
 
 function detectLowStock(checked: boolean) {
- 
+
     console.log("Content.js pré run");
     lowStockDetector.run(checked); // chama detect() ou undetect() automaticamente
 }
@@ -121,3 +132,27 @@ chrome.runtime.onMessage.addListener((message, _sender, _sendResponse) => {
         // console.error("Erro inicializando content script:", err);
     }
 })();
+
+// ================= Info modais =================
+document.addEventListener('DOMContentLoaded', () => {
+    const darkPatternModal = new DarkPatternModal();
+    const infoIconLowStock = document.getElementById("low-stock-info");
+
+    infoIconLowStock?.addEventListener("click", () => {
+        darkPatternModal.show({
+            name: "Mensagens de estoque baixo (<span style='font-style: italic;'>Low Stock Messages</span>)",
+            description: `
+                Mensagens falsas de "estoque baixo" são um tipo de dark pattern da categoria escassez,
+                usadas para criar um senso de urgência e o medo de perder uma oferta,
+                através da apresentação de uma falsa mensagem sobre a quantidade de itens restantes no estoque.
+                <br><br>
+                Muitas vezes, o número de produtos restantes no estoque não corresponde ao valor real e é escolhido de forma arbitrária.
+                <br><br>
+                Certifique-se de que realmente deseja comprar o item e não se deixe pressionar pela quantidade limitada de estoque.
+            `,
+            image: "../examples/fake-low-stock.png",
+            sourceLink: "https://www.deceptive.design/types/fake-scarcity",
+            sourceTitle: "Deceptive Design - Fake scarcity"
+        });
+    });
+});

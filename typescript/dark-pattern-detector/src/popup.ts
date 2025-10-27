@@ -1,4 +1,5 @@
-// src/popup.ts
+console.log("popup.ts carregado");
+
 document.addEventListener("DOMContentLoaded", () => {
   const checkboxIds = [
     "fake-timer-checkbox",
@@ -6,6 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "high-demand",
     "cookies-checkbox",
   ];
+  
 
   // Inicializa os checkboxes com os valores salvos no storage
   chrome.storage.local.get(checkboxIds, (items) => {
